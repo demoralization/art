@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявки</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">Художественные конкурсы</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/dashboard">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contests">Конкурсы</a></li>
+                    <li class="nav-item" id="applicationsNavItem"><a class="nav-link active" href="/applications">Заявки</a></li>
+                    <li class="nav-item" id="profileNavItem" style="display: none;"><a class="nav-link" href="/profile">Личный кабинет</a></li>
+                    <li class="nav-item" id="usersNavItem" style="display: none;"><a class="nav-link" href="/users">Пользователи</a></li>
+                    <li class="nav-item" id="statsNavItem"><a class="nav-link" href="/stats">Статистика</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about">Об авторе</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="/logout">Выход</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Заявки</h1>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#applicationModal" onclick="openApplicationModal()">Добавить заявку</button>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Поиск по статусу, ссылке, конкурсу или участнику...">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="sortBy">
+                            <option value="">Сортировать по...</option>
+                            <option value="status">Статусу</option>
+                            <option value="contest">Конкурсу</option>
+                            <option value="user">Участнику</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="sortOrder">
+                            <option value="asc">По возрастанию</option>
+                            <option value="desc">По убыванию</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorAlert" class="alert alert-danger d-none"></div>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Конкурс</th>
+                        <th>Участник</th>
+                        <th>Ссылка на работу</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="applicationsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal для добавления/редактирования заявки -->
+    <div class="modal fade" id="applicationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="applicationModalTitle">Добавить заявку</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="applicationForm">
+                        <input type="hidden" id="applicationId">
+                        <div class="mb-3">
+                            <label class="form-label">Конкурс</label>
+                            <select class="form-select" id="applicationContest" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Участник</label>
+                            <select class="form-select" id="applicationUser" required></select>
+                            <small class="form-text text-muted" id="userHelpText" style="display: none;">Вы можете создать заявку только от своего имени</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ссылка на работу</label>
+                            <input type="url" class="form-control" id="applicationArtworkLink" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select" id="applicationStatus" required>
+                                <option value="PENDING">Ожидает рассмотрения</option>
+                                <option value="APPROVED">Одобрена</option>
+                                <option value="REJECTED">Отклонена</option>
+                            </select>
+                            <small class="form-text text-muted" id="statusHelpText" style="display: none;">Только организаторы могут изменять статус заявки</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="saveApplication()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/applications.js"></script>
+</body>
+</html>
+
